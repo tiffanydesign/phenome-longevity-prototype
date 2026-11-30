@@ -12,7 +12,7 @@ import { M, trim, visitDate, VISITS, type Rec } from "../study/data";
  * the twin and the full review show. Ring, band and log rows are the member's
  * devices and diary, which the portal does not hold: their numbers are demo.
  */
-export type Source = "ring" | "band" | "clinic" | "omics" | "log";
+export type Source = "ring" | "band" | "scale" | "clinic" | "omics" | "log";
 /** in the portal's terms: within its range, outside it, or a critical flag */
 export type Status = "normal" | "monitor" | "alert";
 export type Field = "capacity" | "activity" | "sleep" | "vitals" | "heart" | "body" | "food" | "habit" | "omics" | "plain" | "rose" | "lavender" | "teal" | "sand" | "breath" | "night" | "deep" | "coral" | "exercise" | "sage" | "periwinkle" | "violet" | "apricot";
@@ -50,6 +50,7 @@ export interface Metric {
 export const SOURCE_LABEL: Record<Source, string> = {
   ring: "Ring",
   band: "Band",
+  scale: "Scale",
   clinic: "Clinic visit",
   omics: "Omics",
   log: "Your log",
@@ -59,6 +60,7 @@ export const STATUS_LABEL: Record<Status, string> = { normal: "In range", monito
 
 const ring = (when = "6 min ago") => ({ source: "ring" as const, when });
 const band = (when = "6 min ago") => ({ source: "band" as const, when });
+const scale = (when = "this morning") => ({ source: "scale" as const, when });
 
 /* ── clinic rows, from the portal ── */
 
@@ -347,6 +349,11 @@ const DEVICE: Metric[] = [
   { id: "restorative", label: "Restorative sleep", value: "2:50", unit: "h", base: 2.6, swing: 0.4, decimals: 1, ...ring("last night"), status: "normal", delta: "36% of sleep, deep and REM", organ: "brain", tab: "sleep", field: "violet", chart: "bars", band: [2, 3.5], note: "Hours of deep and REM sleep together, the stages that restore body and mind. 2:37 the night before." },
   { id: "deep", label: "Deep sleep", value: "1:18", unit: "h", base: 1.2, swing: 0.2, decimals: 1, ...ring("last night"), status: "normal", delta: "16% of sleep", organ: "brain", tab: "sleep", field: "deep", chart: "bars", band: [1, 1.8], note: "Deep sleep came early in the night, as it should." },
   { id: "temp", label: "Skin temperature", value: "−0.2", unit: "°C", base: -0.1, swing: 0.2, decimals: 1, ...ring("last night"), status: "normal", delta: "Against your baseline", organ: "brain", tab: "sleep", field: "sand", chart: "line", band: [-0.4, 0.4], note: "Changes in skin temperature are linked to restful sleep. Yours moved normally overnight." },
+
+  // the body scale's morning weigh-in (demo): bioimpedance reads body fat a little above the clinic's 3D scan
+  { id: "bodyfatd", label: "Body fat", value: "21.8", unit: "%", base: 21.9, swing: 0.5, decimals: 1, ...scale(), status: "normal", delta: "−0.3 % on last week", organ: "composition", tab: "body", field: "periwinkle", chart: "line", band: [18, 28], note: "From this morning's weigh-in on your body scale. Scales read body fat through the feet, so expect it a little above your clinic scan (21.2 % on 1 Aug)." },
+  { id: "bmid", label: "BMI", value: "21.3", unit: "kg/m²", base: 21.4, swing: 0.2, decimals: 1, ...scale(), status: "normal", delta: "60.2 kg at 168 cm", organ: "composition", tab: "body", field: "sage", chart: "line", band: [18.5, 25], note: "Worked out from this morning's weight, 60.2 kg, and your height from the clinic, 168 cm." },
+  { id: "viscerald", label: "Visceral fat", value: "4", unit: "rating", base: 4.2, swing: 0.6, decimals: 0, ...scale(), status: "normal", delta: "Same as last week", organ: "composition", tab: "body", field: "apricot", chart: "line", band: [1, 9], note: "Fat stored around the organs, as your body scale estimates it. 1 to 9 is the healthy range; your clinic scan read 4 on 1 Aug." },
 
   { id: "steps", label: "Steps", value: "10,796", unit: "/ 8,000", base: 9800, swing: 3600, ...band(), status: "normal", delta: "135% of goal", organ: "skeletal", tab: "activity", field: "activity", chart: "bars", band: [8000, 12000], note: "Goal passed by 2,796 steps, 18% more than yesterday." },
   { id: "kcal", label: "Active calories", value: "567", unit: "/ 200 kcal", base: 430, swing: 180, ...band(), status: "normal", delta: "284% of goal", organ: "heart", tab: "activity", field: "heart", chart: "bars", band: [200, 320], note: "Calories burned through movement, 52% more than yesterday." },

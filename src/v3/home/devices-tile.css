@@ -84,3 +84,16 @@
   font: 500 11.5px/1.2 var(--v-text);
   color: var(--v-ink-2);
 }
+
+/*
+ * The wide card a little shorter than two grid rows: one row of its own at
+ * 150px. The group's rows grow to fit (never below 80px), so the cards beside
+ * it keep their heights.
+ */
+.v2-home-group[aria-label="More"] .v2-bento {
+  grid-auto-rows: minmax(80px, auto);
+}
+.v2-slot[data-card="devices"][data-size="w"] {
+  grid-row: span 1;
+  height: 150px;
+}

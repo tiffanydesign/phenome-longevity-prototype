@@ -5,6 +5,7 @@ import { notes, useNotes } from "../notify/store";
 import { inbox, useInbox } from "../home/inbox";
 import { setOmicsNew, useAnyUnseen } from "../omics/tests";
 import { TOPICS } from "../omics/topics";
+import { setSupply, SUPPLIES, useSupply, type Supply } from "../home/widgets";
 import { DAY_PARTS, setDayPart, useDayPart, useHour, type DayPart } from "./clock";
 
 /*
@@ -20,6 +21,12 @@ const WINS_NOTE: Record<WinsState, string> = {
   fresh: "Every card due now is waiting, swipe hint included",
   one: "One card left: finish it on Home to see the celebration",
   done: "Everything due is done, so Home leaves the module out (unless a report is waiting)",
+};
+const SUPPLY_LABEL: Record<Supply, string> = { live: "Readings", waiting: "No reading yet", none: "No device" };
+const SUPPLY_NOTE: Record<Supply, string> = {
+  live: "Band and ring readings with their time; body readings from the last clinic visit",
+  waiting: "Devices paired but nothing measured yet: each widget says what will fill it",
+  none: "No band, ring or scale: blood pressure, oxygen, breathing and body fall back to the clinic visit; HRV and skin temperature ask for a device",
 };
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -44,6 +51,7 @@ export function ScenarioControls() {
   const unread = list.some((n) => !n.read);
   const fresh = useAnyUnseen(TOPIC_IDS);
   const waiting = useInbox().length > 0;
+  const supply = useSupply();
 
   return (
     <>
@@ -67,6 +75,12 @@ export function ScenarioControls() {
           labels={{ none: "None booked", booked: "Upcoming" }}
           onChange={(v) => (v === "booked" ? bookingActions.seed() : bookingActions.cancel())}
         />
+      </section>
+
+      <section className="dp-group">
+        <h3>Home · added widgets</h3>
+        <Toggle label="Vitals and body" value={supply} options={SUPPLIES} labels={SUPPLY_LABEL} wrap onChange={setSupply} />
+        <p className="dp-note">{SUPPLY_NOTE[supply]}. Add them from Edit cards on Home.</p>
       </section>
 
       <section className="dp-group">

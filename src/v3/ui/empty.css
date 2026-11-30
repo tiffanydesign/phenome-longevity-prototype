@@ -1,0 +1,205 @@
+/* =====================================================================
+ * Day-one empty states (Empty.tsx)
+ * One column, centred on the reading axis: a mark in the reading's own hue,
+ * a title that says what is missing, a line that says what fills it, then
+ * one solid action and at most one quiet one.
+ * ===================================================================== */
+.em-bar {
+  position: relative;
+  z-index: 2;
+  padding: calc(var(--status-h) + 4px) 16px 0;
+}
+.em-screen {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 16px 120px;
+}
+.em-top {
+  padding-top: calc(var(--status-h) + 60px);
+}
+.em-h1 {
+  margin: 0 4px 28px;
+  font: var(--v-t-title);
+  letter-spacing: -0.025em;
+}
+.em {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 320px;
+  margin: 8vh auto 0;
+  text-align: center;
+}
+.em-mark {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  color: var(--mid-ink, var(--v-navy));
+  background: color-mix(in srgb, var(--mid, var(--v-navy)) 12%, transparent);
+}
+.em-t {
+  margin: 0;
+  font: 700 22px/1.2 var(--v-text);
+  letter-spacing: -0.02em;
+  color: var(--v-ink);
+  text-wrap: balance;
+}
+.em-s {
+  margin: 10px 0 0;
+  font: 500 15px/1.45 var(--v-text);
+  color: var(--v-ink-2);
+  text-wrap: pretty;
+}
+.em-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  margin-top: 28px;
+}
+.em-go {
+  display: grid;
+  place-items: center;
+  padding: 0 20px;
+  min-height: 50px;
+  border-radius: 25px;
+  font: 600 16px/1 var(--v-text);
+  color: var(--v-on-navy, #fff);
+  background: var(--v-navy);
+  transition: transform 0.18s var(--v-ease);
+}
+.em-go:active {
+  transform: scale(0.98);
+}
+.em-second {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font: 600 15px/1 var(--v-text);
+  color: var(--v-navy);
+}
+:root[data-theme="dark"] .em-second {
+  color: var(--v-ink);
+}
+
+/* the twin before the first visit: the figure stands faint, as the outline of what will be built */
+.em-twin {
+  padding-top: 0;
+}
+.em-twin-fig {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 80 / 72;
+  margin: -8px auto 0;
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.em-twin-fig .tw-hero-stage {
+  position: absolute;
+  inset: 0;
+}
+.em-twin .em {
+  margin-top: 4px;
+}
+
+/* ---------- Home on day one ---------- */
+.em-tile {
+  gap: 0;
+  text-align: left;
+}
+.em-tile-b {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  min-width: 0;
+}
+.em-tile-b b {
+  font: var(--v-t-value);
+  letter-spacing: 0.04em;
+  color: var(--v-ink-3);
+}
+.em-tile-b small {
+  font: 500 12.5px/1.25 var(--v-text);
+  color: var(--v-ink-2);
+}
+.em-tile[data-size="w"] .em-tile-b {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+}
+.em-home-hint {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 26px;
+  padding: 16px;
+  border-radius: var(--v-r);
+  background: var(--v-card);
+  text-align: left;
+}
+.em-home-hint b {
+  display: block;
+  font: 700 17px/1.25 var(--v-text);
+  color: var(--v-ink);
+}
+.em-home-hint small {
+  display: block;
+  margin-top: 4px;
+  font: 500 13.5px/1.35 var(--v-text);
+  color: var(--v-ink-2);
+}
+.em-home-hint .em-go {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.em-visits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: var(--v-s-gap);
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--v-card);
+  text-align: left;
+}
+.em-visits b {
+  display: block;
+  font: 600 15px/1.2 var(--v-text);
+}
+.em-visits small {
+  display: block;
+  margin-top: 3px;
+  font: 500 12.5px/1.25 var(--v-text);
+  color: var(--v-ink-2);
+}
+.em-visits i {
+  font: 600 13.5px/1 var(--v-text);
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--v-navy);
+}
+:root[data-theme="dark"] .em-visits i {
+  color: var(--v-ink);
+}
+
+/* the twin's door before the first visit: the figure stands faint, an outline of what is coming */
+.v2-twin-entry[data-fresh] .v2-twin-entry-fig canvas {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.v2-cat .em {
+  margin-top: 6vh;
+}

@@ -4,7 +4,8 @@ import { useGo, V2Screen } from "../ui/shell";
 import { Chevron } from "../ui/icons";
 import { Num } from "../ui/Num";
 import { TwinField } from "./TwinField";
-import { COLS, ROWS, type Tint } from "./field";
+import { COLS, DARK_FIGURE, ROWS, type Tint } from "./field";
+import { usePrefs } from "@/lib/prefs";
 import { TwinDetail } from "./TwinDetail";
 import { TwinTrends } from "./TwinTrends";
 import { TwinOverview } from "./TwinOverview";
@@ -23,10 +24,12 @@ const ALERT = "#c4572e";
 const LIVE = "#263980";
 
 /** A region in the colour of its study's status at a visit: gold to monitor, the portal's red to discuss. */
-const colourOf = (r: Region, visit: number) => {
+const colourOf = (r: Region, visit: number, dark = false) => {
   const tone = toneOf(readingOf(r.id, visit));
   // a past visit wears the same colours as live; the band at the top says which visit it is
-  return tone === "alert" ? ALERT : tone === "mon" ? MONITOR : LIVE;
+  if (tone === "mon") return MONITOR;
+  if (tone === "alert") return dark ? DARK_FIGURE.alert : ALERT;
+  return dark ? DARK_FIGURE.live : LIVE;
 };
 const flagged = (r: Region, visit: number) => {
   const tone = toneOf(readingOf(r.id, visit));
@@ -37,10 +40,10 @@ const flagged = (r: Region, visit: number) => {
  * What each lens paints on the figure: its organs. A study of the whole body paints
  * nothing, since its reach is wider than the figure; its pin and row carry its status.
  */
-function lensTints(lens: Lens, visit: number): Tint[] {
+function lensTints(lens: Lens, visit: number, dark: boolean): Tint[] {
   return regionsOf(lens)
     .filter((organ) => !organ.whole)
-    .map((organ) => ({ organ, color: colourOf(organ, visit), strength: flagged(organ, visit) ? 1 : 0.5 }));
+    .map((organ) => ({ organ, color: colourOf(organ, visit, dark), strength: flagged(organ, visit) ? 1 : 0.5 }));
 }
 
 const NO_TINTS: Tint[] = [];
@@ -55,6 +58,7 @@ const LENS_ICON: Record<Lens, (p: { size?: number }) => JSX.Element> = { vitals:
  */
 export function TwinScreen() {
   useDisplayFace();
+  const dark = usePrefs().theme === "dark";
   const [params, setParams] = useSearchParams();
   const go = useGo();
   const back = useNavigate();
@@ -88,9 +92,9 @@ export function TwinScreen() {
   const pickView = (v: View) => setParams(query(overview ? null : lens, v.kind === "trends" ? null : organId, v), { replace: true });
 
   const tints = useMemo(() => {
-    if (organ) return organ.map === "body" && !organ.whole ? [{ organ, color: colourOf(organ, visit), strength: 1 }] : NO_TINTS;
-    return lensTints(lens, visit);
-  }, [lens, organ, visit]);
+    if (organ) return organ.map === "body" && !organ.whole ? [{ organ, color: colourOf(organ, visit, dark), strength: 1 }] : NO_TINTS;
+    return lensTints(lens, visit, dark);
+  }, [lens, organ, visit, dark]);
   const checkpoint = CHECKPOINTS.find((c) => c.visit === visit);
 
   // the figure is drawn for a 393 screen; a real phone scales it to its own width
@@ -195,6 +199,7 @@ export function TwinScreen() {
                   map={organ?.map ?? "body"}
                   tints={tints}
                   focus={organ}
+                  ground={dark ? "dark" : "light"}
                   marks={organ?.id === "dermatology" || (lens === "body" && !organ)}
                   label={organ ? `${organ.name}, close up` : past ? `Your twin at visit ${visit}, ${LENS_LABEL[lens]} lens` : `Your twin, ${LENS_LABEL[lens]} lens`}
                 />

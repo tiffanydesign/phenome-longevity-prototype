@@ -1,11 +1,16 @@
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { metric, metricOn, type Metric } from "../data/metrics";
 import { visitDate, VISITS } from "../study/data";
 import { TwinHero } from "../twin/TwinHero";
 import { Chevron, IconAll, IconGrip, IconResize } from "../ui/icons";
 import { Num } from "../ui/Num";
 import { useGo } from "../ui/shell";
-import { SIZES, useBento } from "./bento";
+import { OPTIONAL, SIZES, useBento } from "./bento";
+import { VitalWidget } from "./VitalWidget";
+import { WidgetSheet } from "./AddList";
+import { useEmpty } from "../demo/empty";
+import "../ui/empty.css";
 import { CheckIn } from "./CheckIn";
 import { bookingDay, bookingTime, useBooking } from "@/data/booking-store";
 import { shortOf, useToday } from "../habits/plan";
@@ -31,6 +36,14 @@ const CARD_NAME: Record<string, string> = {
   consult: "Your consultations",
   games: "Cognitive data",
   devices: "My devices",
+  bp: "Blood pressure",
+  hrv: "Heart rate variability",
+  spo2: "Blood oxygen",
+  resp: "Breathing rate",
+  temp: "Skin temperature",
+  bodyfat: "Body fat",
+  bmi: "BMI",
+  visceral: "Visceral fat",
 };
 
 /**
@@ -39,7 +52,7 @@ const CARD_NAME: Record<string, string> = {
  * A card stays in its group; within it the member arranges.
  */
 const GROUPS: { id: string; title?: string; meta?: string; cards: string[] }[] = [
-  { id: "today", title: "Today", cards: ["activity", "sleep", "capacity", "workouts", "vitals", "food", "habits"] },
+  { id: "today", title: "Today", cards: ["activity", "sleep", "capacity", "workouts", "vitals", "food", "habits", ...OPTIONAL] },
   { id: "clinic", title: "Clinic", cards: ["twin"] },
   { id: "more", title: "More", cards: ["consult", "games", "devices"] },
 ];
@@ -97,15 +110,35 @@ let arrived = false;
 export function Overview({ editing, onEdit }: { editing: boolean; onEdit: (on: boolean) => void }) {
   const go = useGo();
   const bento = useBento(editing, onEdit);
+  const empty = useEmpty();
   const [intro] = useState(() => !arrived);
   const [ago, setAgo] = useState(0);
   useEffect(() => {
     arrived = true;
   }, []);
 
+  const [sheet, setSheet] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  /**
+   * Change the layout without moving the member: whatever sits at the top of
+   * their view stays where it is, so a card landing in a group above pushes
+   * nothing they are looking at. They see it when they scroll up to it.
+   */
+  const steady = (change: () => void) => {
+    const page = root.current?.closest<HTMLElement>(".v2-page");
+    if (!page) return change();
+    const top = page.getBoundingClientRect().top;
+    const marks = [...page.querySelectorAll<HTMLElement>(".v2-slot, .v2-sec, .v2-all-foot")];
+    const anchor = marks.find((el) => el.getBoundingClientRect().bottom > top + 1) ?? null;
+    const before = anchor?.getBoundingClientRect().top ?? 0;
+    flushSync(change);
+    if (anchor?.isConnected) page.scrollTop += anchor.getBoundingClientRect().top - before;
+  };
+
   return (
-    <div className="v2-all">
-      <CheckIn />
+    <div className="v2-all" ref={root}>
+      {empty ? <DayOne onAdd={(e) => go("/v3/add-device", { from: e.currentTarget })} /> : <CheckIn />}
       {GROUPS.map((g) => {
         const slots = bento.slots.filter((s) => g.cards.includes(s.id));
         if (!slots.length) return null;
@@ -113,7 +146,13 @@ export function Overview({ editing, onEdit }: { editing: boolean; onEdit: (on: b
         return (
           <section key={g.id} className="v2-home-group" aria-label={g.title ?? "Your twin"}>
             {g.id === "today" ? (
-              <DayStep ago={ago} onChange={setAgo} />
+              empty ? (
+                <header className="v2-sec">
+                  <h3>Today</h3>
+                </header>
+              ) : (
+                <DayStep ago={ago} onChange={setAgo} />
+              )
             ) : (
               g.title && (
                 <header className="v2-sec">
@@ -146,7 +185,7 @@ export function Overview({ editing, onEdit }: { editing: boolean; onEdit: (on: b
               }
             }}
           >
-            <Tile id={s.id} go={go} />
+            <Tile id={s.id} size={s.size} go={go} />
             {editing && bento.slots.length > 1 && (
               <button
                 className="v2-slot-remove"
@@ -181,38 +220,47 @@ export function Overview({ editing, onEdit }: { editing: boolean; onEdit: (on: b
               ))}
             </div>
             </DayAgo.Provider>
-            {g.id === "clinic" && <VisitEntries onOpen={(v, el) => go(`/v3/twin?at=${v}`, { from: el })} />}
+            {g.id === "clinic" &&
+              (empty ? (
+                <button className="em-visits" onClick={(e) => go("/v3/booking", { from: e.currentTarget })}>
+                  <span>
+                    <b>No visits yet</b>
+                    <small>Vitals, bloods and a body scan, about 90 minutes</small>
+                  </span>
+                  <i>Book your first</i>
+                </button>
+              ) : (
+                <VisitEntries onOpen={(v, el) => go(`/v3/twin?at=${v}`, { from: el })} />
+              ))}
           </section>
         );
       })}
       {editing && GROUPS.some((g) => lonelyIn(bento.slots.filter((s) => g.cards.includes(s.id)))) && <p className="v2-edit-hint">One card is on its own. Tap its highlighted size button to make it full width.</p>}
-      {editing && bento.hidden.length > 0 && (
-        <div className="v2-edit-add">
-          <h3>Add cards</h3>
-          <div>
-            {bento.hidden.map((id) => (
-              <button key={id} onClick={() => bento.restore(id)}>
-                <i aria-hidden>+</i>
-                {CARD_NAME[id]}
-              </button>
-            ))}
-          </div>
-        </div>
+      {sheet && root.current?.closest(".v2") && (
+        <WidgetSheet
+          host={root.current.closest(".v2")!}
+          slots={bento.slots}
+          names={CARD_NAME}
+          onAdd={(id) => steady(() => bento.restore(id))}
+          onRemove={(id) => steady(() => bento.remove(id))}
+          onReset={() => steady(bento.reset)}
+          onClose={() => setSheet(false)}
+        />
       )}
       <div className="v2-all-foot">
         {editing ? (
           <>
-            <button className="v2-pillbtn" onClick={bento.reset}>
-              Reset layout
+            <button className="v2-pillbtn" onClick={() => setSheet(true)}>
+              Add or remove
             </button>
             <button className="v2-pillbtn" data-solid onClick={() => onEdit(false)}>
               Done
             </button>
           </>
         ) : (
-          <button className="v2-pillbtn v2-editbtn" onClick={() => onEdit(true)}>
+          <button className="v2-pillbtn v2-editbtn" onClick={() => setSheet(true)}>
             <IconAll />
-            Edit cards
+            Edit widgets
           </button>
         )}
       </div>
@@ -220,8 +268,14 @@ export function Overview({ editing, onEdit }: { editing: boolean; onEdit: (on: b
   );
 }
 
-function Tile({ id, go }: { id: string; go: ReturnType<typeof useGo> }) {
+function Tile({ id, size, go }: { id: string; size: string; go: ReturnType<typeof useGo> }) {
+  const ago = useContext(DayAgo);
+  const empty = useEmpty();
   const open = (to: string) => (e: { currentTarget: HTMLElement }) => go(to, { from: e.currentTarget });
+  if (OPTIONAL.includes(id)) return <VitalWidget id={id} size={size} ago={ago} open={open} />;
+  if (empty && DAY_ONE[id]) return <EmptyTile id={id} size={size} onOpen={open(DAY_ONE[id].to)} />;
+  if (empty && id === "twin") return <TwinTile onOpen={open("/v3/twin")} fresh />;
+  if (empty && id === "devices") return <ServiceTile field="plain" mark="devices" title="My devices" line="Pair your ring and band to start" onOpen={open("/v3/add-device")} />;
   const tiles: Record<string, () => ReactNode> = {
     twin: () => <TwinTile onOpen={open("/v3/twin")} />,
     capacity: () => <Stat m="capacity" onOpen={open("/v3/metric/capacity")} />,
@@ -335,6 +389,14 @@ function HabitsTile({ onOpen }: { onOpen: (e: { currentTarget: HTMLElement }) =>
 
 /** The marks of Home's services: rounded lines of the tab marks' weight, drawn on a 24 grid. */
 const SERVICE_MARK: Record<string, ReactNode> = {
+  // a ring seen at an angle with a small plus: a device to pair
+  devices: (
+    <>
+      <ellipse cx="11" cy="13" rx="7" ry="7.5" />
+      <ellipse cx="11" cy="13" rx="4" ry="4.5" />
+      <path d="M19 3.5v5M16.5 6h5" />
+    </>
+  ),
   // a calendar page with a tick: a session booked
   consult: (
     <>
@@ -511,19 +573,59 @@ function ActivityTile({ onOpen }: { onOpen: (e: { currentTarget: HTMLElement }) 
  * on a pale sky disc, the twin's name and one line on what it is, and a way in.
  * Results stay on the twin's own pages.
  */
-function TwinTile({ onOpen }: { onOpen: (e: { currentTarget: HTMLElement }) => void }) {
+function TwinTile({ onOpen, fresh }: { onOpen: (e: { currentTarget: HTMLElement }) => void; fresh?: boolean }) {
   return (
-    <button className="v2-twin-entry" onClick={onOpen}>
+    <button className="v2-twin-entry" data-fresh={fresh ? "" : undefined} onClick={onOpen}>
       <span className="v2-twin-entry-fig" aria-hidden>
-        <TwinHero readouts={false} />
+        <TwinHero readouts={false} blank={fresh} />
       </span>
       <span className="v2-twin-entry-text">
         <span className="v2-twin-entry-t">Digital twin</span>
-        <span className="v2-twin-entry-s">Your body as your clinic reads it, visit by visit</span>
+        <span className="v2-twin-entry-s">{fresh ? "Starts at your first clinic visit" : "Your body as your clinic reads it, visit by visit"}</span>
       </span>
       <span className="v2-twin-entry-go">
         <Chevron />
       </span>
     </button>
+  );
+}
+
+/** What each Today card waits for on day one, and where it opens: its own page, which says the same at length. */
+const DAY_ONE: Record<string, { glyph: GlyphName; field: string; name: string; line: string; to: string }> = {
+  activity: { glyph: "flame", field: "activity", name: "Steps", line: "Wear your band", to: "/v3/metric/steps" },
+  sleep: { glyph: "moon", field: "night", name: "Sleep", line: "Wear your ring tonight", to: "/v3/metric/sleep" },
+  capacity: { glyph: "bolt", field: "capacity", name: "Capacity", line: "After a night with your ring", to: "/v3/metric/capacity" },
+  workouts: { glyph: "dumbbell", field: "rose", name: "Activity", line: "Wear your band to start", to: "/v3/metric/workouts" },
+  vitals: { glyph: "heart", field: "heart", name: "Heart", line: "Wear your ring tonight", to: "/v3/metric/rhr" },
+  food: { glyph: "fork", field: "food", name: "Nutrition", line: "Log your first meal", to: "/v3/metric/diet" },
+  habits: { glyph: "check", field: "habit", name: "Habits", line: "Pick a few habits to keep", to: "/v3/habits" },
+};
+
+/** A Today card before its first reading: the same card, a quiet dash where the number goes, and what will fill it. */
+function EmptyTile({ id, size, onOpen }: { id: string; size: string; onOpen: (e: { currentTarget: HTMLElement }) => void }) {
+  const d = DAY_ONE[id];
+  return (
+    <button className="v2-tile em-tile" data-field={d.field} data-size={size} onClick={onOpen}>
+      <Kind name={d.glyph}>{d.name}</Kind>
+      <span className="em-tile-b">
+        <b aria-label="No reading yet">– –</b>
+        <small>{d.line}</small>
+      </span>
+    </button>
+  );
+}
+
+/** Day one's opening card: why Home is quiet, and the one step that fills most of it. */
+function DayOne({ onAdd }: { onAdd: (e: { currentTarget: HTMLElement }) => void }) {
+  return (
+    <div className="em-home-hint">
+      <span>
+        <b>Welcome to Phenome</b>
+        <small>Pair your ring and band and Home fills in from tonight.</small>
+      </span>
+      <button className="em-go" onClick={onAdd}>
+        Add a device
+      </button>
+    </div>
   );
 }

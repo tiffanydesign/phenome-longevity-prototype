@@ -5,7 +5,7 @@ import { allLabs } from "../study/blocks";
 import { M, pick, type Rec } from "../study/data";
 import { Num } from "../ui/Num";
 import { HeroField, heroAt, useHero } from "./HeroField";
-import type { HeroMap, Tint } from "./field";
+import { DARK_FIGURE, type HeroMap, type Tint } from "./field";
 import { LATEST, readingOf, toneOf } from "./regions";
 import "./twin.css";
 
@@ -18,7 +18,7 @@ const SLATE = "#5d6a93";
  * middle to navy at the contour), so the overview and the Vitals, Body and Omics
  * lenses draw one body. The figure's own marks lift so they still read on the dark.
  */
-const DARK = { navy: "#9fb2ee", slate: "#9aa3bb", ramp: ["#5aaeca", "#263980"] as [string, string], past: ["#c3cbe2", "#5d6a93"] as [string, string] };
+const DARK = { navy: DARK_FIGURE.live, slate: DARK_FIGURE.slate, alert: DARK_FIGURE.alert, ramp: DARK_FIGURE.ramp, past: DARK_FIGURE.past };
 
 /** A visit's laboratory markers, by the laboratory's own flag: critical, outside its range, within it. */
 export function resultsAt(visit: number = LATEST): { status: Status; count: number }[] {
@@ -63,7 +63,7 @@ const MARKS = {
 /** Gold when the study asks for a look, the portal's red to discuss, else the figure's own ink. */
 function colourAt(id: string, visit: number, past: boolean, dark = false) {
   const t = toneOf(readingOf(id, visit));
-  if (t === "alert") return ALERT;
+  if (t === "alert") return dark ? DARK.alert : ALERT;
   if (t === "mon") return GOLD;
   if (past) return dark ? DARK.slate : SLATE;
   return dark ? DARK.navy : NAVY;
@@ -87,18 +87,18 @@ function leads(hero: HeroMap, visit: number, past: boolean, dark: boolean) {
  * it carries two readings of the visit on hairline leaders, blood pressure at the
  * arm and body fat at the belly; a checkpoint draws it in slate.
  */
-export function TwinHero({ visit = LATEST, past = false, readouts = true, className }: { visit?: number; past?: boolean; readouts?: boolean; className?: string }) {
+export function TwinHero({ visit = LATEST, past = false, readouts = true, blank = false, className }: { visit?: number; past?: boolean; readouts?: boolean; blank?: boolean; className?: string }) {
   const prefs = usePrefs();
   const hero = useHero(prefs.sex);
   const dark = prefs.theme === "dark";
   const bp = readingOf("natural", visit);
   const fat = readingOf("composition", visit);
   const tints = useMemo<Tint[]>(
-    () => [
+    () => blank ? [] : [
       { organ: MARKS.bp, color: colourAt("natural", visit, past, dark), strength: toneOf(bp) ? 1 : 0.5 },
       { organ: MARKS.fat, color: colourAt("composition", visit, past, dark), strength: toneOf(fat) ? 1 : 0.5 },
     ],
-    [visit, past, bp, fat, dark],
+    [visit, past, bp, fat, dark, blank],
   );
   return (
     <span className={`tw-hero-stage ${className ?? ""}`} data-past={past ? "" : undefined}>

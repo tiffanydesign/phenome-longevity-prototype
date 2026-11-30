@@ -158,6 +158,9 @@ export const METRIC_GLYPH: Record<string, GlyphName> = {
   bmi: "figure",
   bodyfat: "figure",
   visceral: "figure",
+  bmid: "figure",
+  bodyfatd: "figure",
+  viscerald: "figure",
   bone: "bone",
   skin: "skin",
 };

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefs } from "@/lib/prefs";
 import { REGIONS } from "./regions";
 import { M } from "../study/data";
-import { buildTints, COLS, COUNT, easeOut, hexRgb, loadMap, pickMarks, ROWS, sexMap, staggerFrom, toCell, type CellMap, type Place, type Rgb, type Tint } from "./field";
+import { buildTints, COLS, DARK_FIGURE, COUNT, easeOut, hexRgb, loadMap, pickMarks, ROWS, sexMap, staggerFrom, toCell, type CellMap, type Place, type Rgb, type Tint } from "./field";
 
 const MORPH_MS = 620;
 const SPREAD_MS = 520;
@@ -31,8 +31,8 @@ interface Props {
   className?: string;
 }
 
-const RAMP = { light: [hexRgb("#5aaeca"), hexRgb("#263980")], dark: [hexRgb("#8ea3d8"), hexRgb("#ffffff")] };
-const PAST = [hexRgb("#c3cbe2"), hexRgb("#5d6a93")];
+const RAMP = { light: [hexRgb("#5aaeca"), hexRgb("#263980")], dark: DARK_FIGURE.ramp.map(hexRgb) };
+const PAST = { light: [hexRgb("#c3cbe2"), hexRgb("#5d6a93")], dark: DARK_FIGURE.past.map(hexRgb) };
 
 /**
  * The twin. Same cells, same radii and same colour ramp as the viewer's
@@ -94,7 +94,7 @@ export function TwinField({ map: mapName, tints, focus, alive, marks, ground = "
     const g = el.getContext("2d");
     if (!g) return;
     const s = state.current;
-    const [rampA, rampB] = past ? PAST : RAMP[ground];
+    const [rampA, rampB] = past ? PAST[ground] : RAMP[ground];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const resize = () => {
       el.width = Math.round(el.clientWidth * dpr);

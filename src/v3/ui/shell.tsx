@@ -1,3 +1,4 @@
+import { useEmpty } from "../demo/empty";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { NavLink, useLocation, useNavigate, useSearchParams, type NavigateOptions } from "react-router-dom";
@@ -144,6 +145,7 @@ const GAP = 22;
 
 export function DevicesButton() {
   const go = useGo();
+  const empty = useEmpty();
   const [params] = useSearchParams();
   const d = LATEST_DEVICE;
   // ?battery=NN&charging=1 previews the other states
@@ -155,6 +157,15 @@ export function DevicesButton() {
   const start = charging ? GAP / 2 : 0;
   const end = charging ? Math.max(start, Math.min(level, 100 - GAP / 2)) : level;
   const state = charging ? (full ? "Fully charged" : "Charging") : `${level}%`;
+  // day one: nothing paired, so the button is the way to pair the first device
+  if (empty)
+    return (
+      <button className="v2-round v2-dev" aria-label="Add a device" onClick={() => go("/v3/add-device")}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    );
   return (
     <button
       className="v2-round v2-dev"

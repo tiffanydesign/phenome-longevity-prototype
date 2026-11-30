@@ -104,6 +104,20 @@ export const toCell = (x: number, y: number): [number, number] => [((x + 56) / 3
 
 export type Rgb = [number, number, number];
 
+/*
+ * The figure on a dark ground. The light ramp inks the contour navy on an open sky
+ * middle; on black that contour disappears, so dark turns the emphasis round: a
+ * quiet blue middle and a lit, near-white contour. Region colours lift with it so
+ * an in-range organ still reads against the body, and a flag still reads as a flag.
+ */
+export const DARK_FIGURE = {
+  ramp: ["#5a7fe6", "#f1f5ff"] as [string, string],
+  past: ["#59617a", "#c3cbe2"] as [string, string],
+  live: "#9db8ff",
+  slate: "#a3acc4",
+  alert: "#ff7f57",
+};
+
 export function hexRgb(hex: string): Rgb {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];

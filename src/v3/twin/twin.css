@@ -1356,14 +1356,43 @@
 
 
 
-/* dark theme: the sky is the page's own black ground, so the hero sits in the dark
-   palette instead of a separate tinted slab; the lit contour of the figure does the glowing. The in-range bar keeps a night key. */
-:root[data-theme="dark"] .tw,
-:root[data-theme="dark"] .tw-veil {
-  --two-sky: var(--v-bg);
-}
+/* dark theme: the in-range bar keeps a night key (the night sky is set at the end of this file) */
 :root[data-theme="dark"] .tw-results [data-status="normal"] {
   --band: #24506b;
   --dot: #a9d6f0;
   --key: #6fb3dc;
+}
+
+/* dark theme: the figure stands on a night sky, one flat deep navy from the
+   status bar to the figure's title, rounded off where the readings begin, as the
+   pale sky does in light. On it the dots run mid blue to a near-white contour,
+   with a tight edge glow so they stay crisp. Light theme is untouched. */
+:root[data-theme="dark"] .tw,
+:root[data-theme="dark"] .tw-veil {
+  --two-sky: #0c1330;
+}
+:root[data-theme="dark"] .tw[data-sky="past"],
+:root[data-theme="dark"] .tw-veil[data-sky="past"] {
+  --two-sky: #12151f;
+}
+:root[data-theme="dark"] .tw-field,
+:root[data-theme="dark"] .tw-hero-field {
+  filter: drop-shadow(0 0 1.5px rgb(170 195 255 / 0.55));
+}
+/* readings over the figure: a glass a step lighter than the sky, so the numbers sit on their own plane */
+:root[data-theme="dark"] .twl-sky .tw-pin {
+  background: color-mix(in srgb, #1b2550 78%, transparent);
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    0 10px 24px -12px #000000aa;
+}
+:root[data-theme="dark"] .twl-sky .tw-pin b {
+  color: #f1f5ff;
+}
+:root[data-theme="dark"] .twl-sky .tw-pin small,
+:root[data-theme="dark"] .twl-sky .tw-pin u {
+  color: #a9b7e6;
+}
+:root[data-theme="dark"] .twl-sky .tw-pin[data-flag] small {
+  color: #ffc94d;
 }

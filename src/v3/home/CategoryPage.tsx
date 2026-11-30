@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { metric, STATUS_LABEL, type Metric, type Tab } from "../data/metrics";
 import { LifestyleBody } from "./Lifestyle";
-import { glyphOf, Kind } from "../ui/glyphs";
+import { Glyph, glyphOf, Kind, type GlyphName } from "../ui/glyphs";
+
+const TAB_GLYPH: Record<Exclude<Tab, "all" | "body">, GlyphName> = { vitals: "heart", sleep: "moon", activity: "flame", food: "fork" };
 import { Num } from "../ui/Num";
 import { useGo } from "../ui/shell";
 import { TabVerdict } from "./TabVerdict";
@@ -10,6 +12,16 @@ import { CardGlyph, stampOf } from "./CardGlyph";
 import { ScoreSegments } from "../metric/detailCharts";
 import { scoreWord } from "../metric/sleepData";
 import { ActivityColumns, ActivityRings, useActivityParts } from "./ActivityRings";
+import { useEmpty } from "../demo/empty";
+import { ADD_DEVICE, EmptyState } from "../ui/Empty";
+
+/** Each tab on day one: what will be here, and the step that starts it. */
+const DAY_ONE: Record<Exclude<Tab, "all" | "body">, { title: string; line: string; field: string; action: { label: string; to: string } }> = {
+  vitals: { title: "Your vitals start tonight", line: "Wear your ring to bed. By morning you'll see resting heart rate, HRV, blood oxygen and breathing, and your band adds blood pressure through the day.", field: "heart", action: ADD_DEVICE },
+  sleep: { title: "Your first night is next", line: "Wear your ring to bed. In the morning you'll see how long you slept, each stage, and a score for the night.", field: "night", action: ADD_DEVICE },
+  activity: { title: "Your activity starts with your band", line: "Wear it through the day for steps, active calories, distance and your three rings.", field: "activity", action: ADD_DEVICE },
+  food: { title: "Nothing logged yet", line: "Snap or search your first meal and your day's energy and macros start from there. Habits you pick show here too.", field: "food", action: { label: "Log a meal", to: "/v3/food/add" } },
+};
 
 interface Page {
   title: string;
@@ -47,6 +59,15 @@ function readingsOf(cards: string[]) {
 
 export function CategoryPage({ tab }: { tab: Exclude<Tab, "all"> }) {
   const page = PAGES[tab];
+  const empty = useEmpty();
+  if (empty && tab !== "body") {
+    const d = DAY_ONE[tab];
+    return (
+      <div className="v2-cat">
+        <EmptyState mark={<Glyph name={TAB_GLYPH[tab]} size={26} />} field={d.field} title={d.title} line={d.line} action={d.action} second={tab === "food" ? { label: "Plan your habits", to: "/v3/habits" } : undefined} />
+      </div>
+    );
+  }
   return (
     <div className="v2-cat">
       <TabVerdict tab={tab as Exclude<Tab, "all" | "body">} />

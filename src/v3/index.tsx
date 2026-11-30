@@ -27,6 +27,7 @@ import { ActivatePage, AddressPage, HealthHistoryPage, LifestylePage, OrdersPage
 import { AppearancePage, FaqsPage, LanguagePage, PrivacyPage } from "./profile/settings";
 import { StudyScreen } from "./study/StudyScreen";
 import { TwinScreen } from "./twin/TwinScreen";
+import { EmptyGate } from "./ui/Empty";
 import { ConsultScreen } from "./consult/ConsultScreen";
 import { ConsultationsScreen } from "./consult/ConsultationsScreen";
 import { HabitsScreen } from "./habits/HabitsScreen";
@@ -43,16 +44,16 @@ const group = "Clinical edition";
 
 export const routes: ScreenRoute[] = [
   { path: "/v3/home", element: <HomeScreen />, title: "Home", group },
-  { path: "/v3/twin", element: <TwinScreen />, title: "Digital Twin", group },
+  { path: "/v3/twin", element: <EmptyGate kind="twin"><TwinScreen /></EmptyGate>, title: "Digital Twin", group },
   { path: "/v3/study/:code", element: <StudyScreen />, title: "Twin review", group },
-  { path: "/v3/omics", element: <OmicsScreen />, title: "Omics", group },
-  { path: "/v3/insights", element: <OmicsScreen />, title: "Insights (now Omics)", group },
-  { path: "/v3/visits", element: <VisitsScreen />, title: "Clinic visits", group },
+  { path: "/v3/omics", element: <EmptyGate kind="omics"><OmicsScreen /></EmptyGate>, title: "Omics", group },
+  { path: "/v3/insights", element: <EmptyGate kind="omics"><OmicsScreen /></EmptyGate>, title: "Insights (now Omics)", group },
+  { path: "/v3/visits", element: <EmptyGate kind="visits"><VisitsScreen /></EmptyGate>, title: "Clinic visits", group },
   { path: "/v3/notifications", element: <NotificationsScreen />, title: "Notifications", group },
   { path: "/v3/devices", element: <DevicesScreen />, title: "Devices", group },
   { path: "/v3/devices/home", element: <HomeDevicesScreen />, title: "Home devices", group },
   { path: "/v3/devices/:id", element: <DeviceScreen />, title: "Device", group },
-  { path: "/v3/metric/:id", element: <MetricScreen />, title: "Metric detail", group },
+  { path: "/v3/metric/:id", element: <EmptyGate kind="metric"><MetricScreen /></EmptyGate>, title: "Metric detail", group },
   { path: "/v3/workout/:id", element: <WorkoutScreen />, title: "Workout", group },
   { path: "/v3/food", element: <FoodScreen />, title: "Nutrition", group },
   { path: "/v3/food/scan", element: <ScanScreen />, title: "Scan a meal", group },

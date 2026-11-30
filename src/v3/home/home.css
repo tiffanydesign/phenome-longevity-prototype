@@ -1466,3 +1466,42 @@ button.v2-svc:active {
   font: 680 23px/1.2 var(--v-text);
   letter-spacing: -0.02em;
 }
+
+/*
+ * The head holds still. The brand mark and the tab track stay where they are
+ * while the page scrolls; once cards pass under them a solid band of the page
+ * ground with a clean edge sits behind both, so nothing shows through and
+ * nothing moves. (Moving them by scroll lagged a frame behind the page.)
+ */
+.v2-head .v2-tabs,
+.v2-hlogo {
+  transform: none;
+  opacity: 1;
+}
+.v2-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--v-bg);
+  opacity: 0;
+}
+.v2-head[data-under]::before {
+  opacity: 1;
+}
+/* the add list corrects the scroll itself when a card lands above it */
+.v2-page {
+  overflow-anchor: none;
+}
+
+/*
+ * Today's cards were tight once a card carries a chart, a number and its source:
+ * each row is 75px (a card spans two, 160px with the gap), and the card
+ * keeps 16px on every side so the chart and the number each have air around them.
+ */
+.v2-home-group[aria-label="Today"] .v2-bento {
+  grid-auto-rows: 75px;
+}
+.v2-home-group[aria-label="Today"] .v2-tile {
+  padding: 16px;
+}

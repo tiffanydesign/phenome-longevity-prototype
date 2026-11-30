@@ -11,6 +11,7 @@ import "./DevPanel.css";
  */
 
 /** The clinical edition's day-to-day switches, loaded only in that edition. */
+const NoDataToggle = lazy(() => import("@/v3/demo/NoDataToggle").then((m) => ({ default: m.NoDataToggle })));
 const ScenarioControls = lazy(() => import("@/v3/demo/ScenarioControls").then((m) => ({ default: m.ScenarioControls })));
 
 export const MEMBER_LABEL: Record<MemberMode, string> = { clinic: "Portal record", varied: "Mixed results", first: "First visit", risk: "High risk" };
@@ -54,6 +55,11 @@ export function DevPanel() {
           }}
         />
         <p className="dp-note">{MEMBER_NOTE[p.member]}</p>
+        {EDITION === "v3" && (
+          <Suspense fallback={null}>
+            <NoDataToggle />
+          </Suspense>
+        )}
       </section>
 
       {EDITION === "v3" && (

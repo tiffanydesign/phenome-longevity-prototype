@@ -21,7 +21,19 @@ export const SIZES: Record<string, Size[]> = {
   consult: ["w", "s"],
   games: ["w", "s"],
   devices: ["w", "s"],
+  // vitals and body readings a member can add from the edit list; none is on Home by default
+  bp: ["s", "w"],
+  hrv: ["s", "w"],
+  spo2: ["s", "w"],
+  resp: ["s", "w"],
+  temp: ["s", "w"],
+  bodyfat: ["s", "w"],
+  bmi: ["s", "w"],
+  visceral: ["s", "w"],
 };
+
+/** Cards Home starts without: a reset leaves them in the add list. */
+export const OPTIONAL = ["bp", "hrv", "spo2", "resp", "temp", "bodyfat", "bmi", "visceral"];
 
 const DEFAULT: Slot[] = [
   { id: "activity", size: "s" },

@@ -504,6 +504,10 @@ const STAMP: Record<string, string | undefined> = {
   distance: lastHour("distance"),
   hr: lastHour("hr"),
   capacity: UP,
+  // the body scale's morning weigh-in
+  bodyfatd: "07:12",
+  bmid: "07:12",
+  viscerald: "07:12",
 };
 
 /** The time a card's reading was last updated, or nothing when the source keeps none. */
