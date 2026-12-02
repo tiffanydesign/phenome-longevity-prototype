@@ -34,26 +34,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.vw-verdict {
-  flex: none;
-  color: var(--v-ink-2);
-}
-.vw-verdict::after {
-  content: "·";
-  margin-left: 6px;
-  color: var(--v-ink-3);
-}
-/* outside its range: the monitor pair, as every flagged reading in the app */
-.vw-flag {
-  flex: none;
-  padding: 2px 6px;
-  border-radius: 6px;
-  font: 600 10.5px/1.2 var(--v-text);
-  font-style: normal;
-  color: var(--v-gold-ink);
-  background: color-mix(in srgb, var(--v-gold) 22%, transparent);
-}
-
 /* the days under a week chart: today in full ink, as the week dots do */
 .vw-axis i {
   text-align: center;

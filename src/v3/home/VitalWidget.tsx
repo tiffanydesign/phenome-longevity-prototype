@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { seriesFor, STATUS_LABEL, visitLabels, type Metric } from "../data/metrics";
+import { seriesFor, visitLabels, type Metric } from "../data/metrics";
 import { glyphOf, Kind } from "../ui/glyphs";
 import { Num } from "../ui/Num";
 import { readingFor, useSupply, WIDGETS, type Reading } from "./widgets";
@@ -8,9 +8,8 @@ import "./vital-widget.css";
 
 /*
  * A reading added to Home, built like the Today cards beside it: the kind line,
- * one chart of the form the reading is made of, the number at the foot. Under
- * the number, where it came from and when. A wide card is the same card with
- * room for the verdict. With no reading yet or no device, the card keeps its
+ * one chart of the form the reading is made of, the number at the foot. A wide card
+ * is the same card with more room for the chart. With no reading yet or no device, the card keeps its
  * shape and says what will fill it.
  */
 
@@ -26,14 +25,13 @@ export function VitalWidget({ id, size, ago, open }: { id: string; size: string;
   const name = wide ? def.name : def.short ?? def.name;
   return (
     <button className="vw v2-tile" data-field={def.field} data-size={wide ? "w" : "s"} data-state={r.kind} onClick={open(r.to)}>
-      {r.kind === "reading" ? <Filled id={id} r={r} name={name} wide={wide} /> : <Empty r={r} name={name} id={id} />}
+      {r.kind === "reading" ? <Filled id={id} r={r} name={name} /> : <Empty r={r} name={name} id={id} />}
     </button>
   );
 }
 
-function Filled({ id, r, name, wide }: { id: string; r: Extract<Reading, { kind: "reading" }>; name: string; wide: boolean }) {
+function Filled({ id, r, name }: { id: string; r: Extract<Reading, { kind: "reading" }>; name: string }) {
   const { m } = r;
-  const flagged = m.status !== "normal";
   return (
     <>
       <Kind name={glyphOf(m.id)}>{name}</Kind>
@@ -44,11 +42,6 @@ function Filled({ id, r, name, wide }: { id: string; r: Extract<Reading, { kind:
             <Num v={m.value} />
           </b>{" "}
           {m.unit}
-        </span>
-        <span className="vw-src">
-          {flagged && <em className="vw-flag">{STATUS_LABEL[m.status]}</em>}
-          {wide && !flagged && <span className="vw-verdict">{m.delta}</span>}
-          <span>{r.source}</span>
         </span>
       </span>
     </>
